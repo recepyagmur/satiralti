@@ -1,0 +1,11 @@
+# Ayar yedekleri API anahtarı içerir (şifreli olsa da depoya girmesin)
+*yedek*.json
+.env*
+*.pem
+*.key
+# Bu bilgisayara özel notlar
+YEREL-NOT.md
+# eklenti klasöründen üretilen paylaşım kopyası
+paylas/Satiralti/eklenti/
+paylas/*.zip
+node_modules/

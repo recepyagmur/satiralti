@@ -1,0 +1,18 @@
+satiralti-t {
+  display: block !important;
+  width: fit-content;
+  max-width: 100%;
+  box-sizing: border-box;
+  margin: .4em 0 .2em !important;
+  padding: .4em .7em !important;
+  border-radius: 4px;
+  background: rgba(128, 128, 140, .18);
+  color: inherit;
+  font: inherit;
+  text-align: inherit;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+satiralti-t[data-flex] { flex: 0 0 100%; grid-column: 1 / -1; }
+satiralti-t[data-center] { margin-inline: auto !important; }
+satiralti-t[data-wait] { opacity: .55; min-width: 3em; }

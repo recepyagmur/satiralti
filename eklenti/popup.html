@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="tr"><meta charset="utf-8"><title>Satıraltı</title>
+<link rel="stylesheet" href="ui.css">
+<style>
+  body { width: 310px; padding: 14px; display: grid; gap: 12px; }
+  #toggle { width: 100%; padding: 9px; }
+  label { display: flex; gap: 9px; align-items: flex-start; }
+  label input { margin-top: 3px; flex: none; }
+  .foot { display: flex; justify-content: space-between; align-items: center; border-top: 1px solid var(--line); padding-top: 11px; }
+  p { margin: 0; }
+</style>
+<button id="toggle" class="main">Bu sayfayı çevir</button>
+<label id="autoRow"><input type="checkbox" id="auto"><span>Bu sitede hep otomatik çevir<br><span class="dim" id="host"></span></span></label>
+<p id="note" class="bad" hidden></p>
+<button id="words">Kelime defteri</button>
+<div class="foot"><span class="dim" id="cost"></span><button id="settings">Ayarlar</button></div>
+<script type="module" src="popup.js"></script>
+</html>

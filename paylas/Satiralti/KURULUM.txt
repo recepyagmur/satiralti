@@ -1,0 +1,58 @@
+﻿SATIRALTI - KURULUM
+
+İngilizce sayfalardaki asıl yazıları Türkçeye çevirir ve çeviriyi orijinalin
+altına yazar. Menülere, butonlara ve kod bloklarına dokunmaz.
+
+
+1) KUR
+   - Bu klasörü kalıcı bir yere çıkar (örneğin Belgeler). Sonradan taşırsan
+     veya silersen eklenti çalışmaz.
+   - Chrome'da chrome://extensions sayfasını aç (Edge'de edge://extensions).
+   - "Geliştirici modu"nu aç.
+   - "Paketlenmemiş öğe yükle" de ve içindeki "eklenti" klasörünü seç.
+
+2) KENDİ API ANAHTARINI GİR
+   Satıraltı simgesi > Ayarlar. Bir servis yeter:
+   - Gemini ücretsiz: kart istemez, günlük kullanım sınırı vardır.
+     Anahtar: https://aistudio.google.com/apikey
+   - DeepSeek: ücretli, bakiye yüklemek gerekir. Uzun bir sayfa yaklaşık
+     0,5-1 sent tutar. En temiz çeviriyi o verdi.
+     Anahtar: https://platform.deepseek.com/api_keys
+   - Claude: ücretli.
+     Anahtar: https://platform.claude.com/keys/api-keys
+   - ChatGPT (OpenAI): ücretli, API hesabına bakiye gerekir.
+     Anahtar: https://platform.openai.com/settings/organization/api-keys
+   Anahtarı yapıştır, "Dene"ye bas.
+   Birden çok anahtar girersen yukarıdan aşağıya sırayla denenir, sırayı
+   oklarla değiştirirsin. Ücretli servislerin toplamı için günlük 0,50 $
+   harcama sınırı vardır, ayarlardan değiştirilir.
+
+3) KULLAN
+   - Alt+T: bulunduğun sayfada çeviriyi açar ve kapatır.
+   - Bir sitede hep çalışsın istersen: simge > "Bu sitede hep otomatik çevir".
+   - Çeviriyi beğenmezsen sağ tık > "Yeniden çevir". Birden çok anahtar
+     girdiysen başka bir model çevirir.
+   - Bir terim hep yanlış çevriliyorsa sözcüğü seç, sağ tık > "Terim ekle".
+   - Yazı seç, sağ tık > "Seçileni çevir". Çeviri kapalıyken de çalışır.
+   - Anlamadığın paragrafa sağ tık > "Basitçe açıkla".
+   - Sözcük seç, sağ tık > "Kelime defterine ekle". Tekrar için
+     simge > "Kelime defteri".
+   - Yanlış yer çevrilirse sağ tık > "Bu alanı çevirme".
+     Atlanan yer için sağ tık > "Bu alanı da çevir".
+
+
+BİL
+   - Anahtarını kimseyle paylaşma. Yalnızca kendi tarayıcında saklanır.
+   - Çevrilen yazı, seçtiğin servise gönderilir. Özel yazışma ve hesap
+     sayfalarında açma.
+   - Çeviri hata yapabilir. Komut ve parola gibi yerlerde orijinaline bak.
+
+YEDEK
+   Ayarlar > Yedek: anahtarlarını ve ayarlarını parolayla şifreleyip dosyaya
+   indirir. Başka bilgisayarda aynı parolayla geri yüklersin.
+   Bu dosyayı ve parolasını kimseye gönderme.
+
+GÜNCELLEME
+   Yeni sürüm gelirse dosyaları aynı klasörün üstüne kopyala, sonra
+   chrome://extensions sayfasında Satıraltı'nın yenile simgesine bas.
+   Anahtarların kalır.

@@ -1,0 +1,40 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><title>Intro to Photos - Test Sitesi</title>
+<style>body{margin:0;background:#16181d;color:#b4b8c0;font:16px/1.6 system-ui;display:flex}
+.side{width:220px;padding:16px}.item{cursor:pointer;padding:6px 0}#scroll{flex:1;height:100vh;overflow:auto;padding:0 32px}
+code{background:#2a2e37;color:#5da9ff;padding:2px 5px}a{color:#5aa9ff}h1,h2,h3{color:#fff}pre{background:#000;padding:12px}
+.panel{background:#1f2229;padding:20px;border-radius:8px;margin:12px 0}.info{background:#1b2430;padding:12px}.sel{background:#223;padding:8px;width:300px}</style>
+<div id="serit" style="position:absolute;top:0;right:0">Aside from the address change, some pages were updated to keep the examples clear.</div><div class="side"><div class="item">Introduction to Photo Library Folders and Backups</div><div class="item">First Look at the Shared Library</div><nav><a href="#">All of the guides you can read today</a></nav></div>
+<main id="scroll"><div id="content">
+<header class="top"><h1 id="t1">Library Basics</h1></header>
+<h2 id="h2a">What a library does <a class="anchor" href="#x">#</a></h2>
+<p id="p1"><code>Photo Library</code> (<code>PL</code>) stores information about photos and albums. It is <strong>widely used</strong> in companies, see the <a href="/intro" id="lnk" onclick="window.kotu=1">introduction guide</a> for more.</p>
+<p id="tr">Bu paragraf zaten Türkçe yazılmış ve çevrilmesine gerek olmayan bir metindir.</p>
+<ul id="list"><li id="li1">Users can add photos from any camera in the house.<ul><li id="li1a">This nested item also has a full sentence.</li></ul></li><li id="li2">Albums</li></ul>
+<div class="codebox"><button>Copy</button><pre><code>rsync -a photos/ backup/ # copy the folder with all of the new files</code></pre></div>
+<p id="near">Run the copy above and read the output.</p>
+<p id="vurgu">We listed <code>all</code> the photos with <code>dir photos /s</code> on <code>PC01</code> and about <code>43%</code> of them were new.</p>
+<p id="onlycode"><code>Get-ChildItem -Filter all -Include everything you need</code></p>
+<table><tr><td id="td1">Size</td><td id="td2">This size is used for printed photos.</td></tr></table>
+<p id="evil">The evil paragraph asks for broken output here.</p>
+<div id="counter">The session has been running for 0 seconds now.</div>
+<div><h2 id="wiki" style="display:inline">Wiki style heading</h2><span>[<a href="#">edit</a>]</span></div>
+<h3 id="hid"><span style="position:absolute;width:1px;height:1px;overflow:hidden">Copy link</span>Heading with hidden text</h3><p>Some normal paragraph text follows here.</p>
+<div id="date">Asked 14 years, 6 months ago</div><p id="same">Same Product Name Here.</p><h3 id="mdn"><a class="heading-anchor" href="#m">Heading that is a link</a></h3>
+<p id="math">Position <math><mi>t</mi></math> depends on the state <math><mi>h</mi></math> from the previous step.</p>
+<ol class="references"><li>Smith, John (2001). A long reference title about something.</li></ol>
+<article><div role="alert" id="not"><svg width="8" height="8"></svg><div id="notic">Throughout this guide you will see several small examples, and some of them take a few minutes to read.</div></div></article>
+<div class="panel"><p id="soru">What is the name of the album in the example?</p><input type="text"><button>Submit</button></div>
+<h2 id="connect">Connect to the Viewer</h2>
+<div class="panel" id="panel"><h3 id="ph">Photo Viewer</h3><div id="pd">Your own web-based photo viewer to open our albums.</div>
+<div class="info"><p id="pi">Switching the location will close the running viewer.</p></div>
+<label>Location</label><div class="sel" role="combobox">DE</div><button>Start the viewer right now please</button></div>
+<div style="height:0px"></div>
+<h2>Next part</h2><p id="alt">This paragraph is a little below the screen and should be ready early.</p>
+<div style="height:5000px"></div>
+<p id="ust">This paragraph sits just above the screen after the jump.</p>
+<div style="height:190px"></div>
+<h2 id="late">Far away section</h2><p id="far">This paragraph is far below and must wait until it is close.</p>
+<div style="height:1700px"></div>
+</div></main>
+<div id="cerez" style="position:fixed;bottom:0"><p>We use small files to remember you and to improve this website for everybody who visits it, so please choose one of the options below to continue.</p><button>OK</button></div>
+<script>let n=0;window.tick=()=>{document.getElementById('counter').textContent=`The session has been running for ${++n} seconds now.`}</script></html>

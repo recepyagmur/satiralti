@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="tr"><meta charset="utf-8"><title>Satıraltı ayarları</title>
+<meta name="viewport" content="width=device-width">
+<link rel="stylesheet" href="ui.css">
+<style>
+  main { max-width: 760px; margin: 0 auto; padding: 32px 20px 64px; }
+  h1 { font-size: 24px; margin: 0 0 4px; }
+  h2 { font-size: 17px; margin: 36px 0 4px; }
+  p { margin: 0 0 12px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 14px; margin-bottom: 10px; }
+  .head { display: flex; align-items: center; gap: 10px; }
+  .head strong { flex: 1; }
+  .note { margin: 6px 0 0; }
+  .fields { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px; }
+  .fields label { display: grid; gap: 4px; }
+  .fields input { width: 100%; }
+  .test { display: flex; gap: 10px; align-items: center; margin-top: 12px; flex-wrap: wrap; }
+  textarea { width: 100%; min-height: 220px; resize: vertical; }
+  ul { list-style: none; margin: 0; padding: 0; }
+  li { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 8px 0; border-bottom: 1px solid var(--line); overflow-wrap: anywhere; }
+  .table { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+  th, td { text-align: right; padding: 7px 8px; border-bottom: 1px solid var(--line); }
+  th:first-child, td:first-child, th:nth-child(2), td:nth-child(2) { text-align: left; }
+  @media (max-width: 560px) { .fields { grid-template-columns: 1fr; } }
+</style>
+<main>
+  <h1>Satıraltı</h1>
+  <p class="dim">Değişiklikler kendiliğinden kaydedilir. <span id="saved" class="good" role="status"></span></p>
+
+  <h2>Çeviri servisleri</h2>
+  <p class="dim">Yukarıdan aşağı denenir. Biri hata verir veya limiti dolarsa sıradakine geçilir; anahtarı boş olan atlanır. Anahtarlar yalnızca bu tarayıcıda durur.</p>
+  <div id="providers"></div>
+  <p class="dim">Ekrandaki yazı bu servislere gönderilir. Özel yazışma ve hesap sayfalarında çeviriyi açma.</p>
+
+  <h2>Günlük harcama sınırı</h2>
+  <p class="dim">Ücretli servislerin (DeepSeek, Claude, ChatGPT) toplam harcaması bu tutara ulaşınca o gün yalnızca ücretsiz servisler kullanılır.</p>
+  <label><input type="number" id="limit" min="0" step="0.1"> $</label>
+
+  <h2>Terimler</h2>
+  <p class="dim">Her satıra bir terim. Yalnız yazarsan İngilizce kalır; <code>port = bağlantı noktası</code> gibi yazarsan o karşılık kullanılır. Sayfada bir sözcüğü seçip sağ tıkla da ekleyebilirsin. Değişiklikte yalnızca o terimi içeren yazılar yeniden çevrilir.</p>
+  <textarea id="glossary" spellcheck="false" aria-label="Terimler"></textarea>
+
+  <h2>Otomatik çevrilen siteler</h2>
+  <p class="dim">Yeni site eklemek için o sitedeyken araç çubuğundaki Satıraltı simgesine tıkla.</p>
+  <ul id="sites"></ul>
+
+  <h2>Alan kuralları</h2>
+  <p class="dim">Bir sayfada sağ tıklayıp "Bu alanı çevirme" veya "Bu alanı da çevir" dediğinde buraya eklenir.</p>
+  <ul id="rules"></ul>
+
+  <h2>Yedek</h2>
+  <p class="dim">Anahtarlarını, terimlerini, kelime defterini, sitelerini ve alan kurallarını parolayla şifreleyip tek dosyaya indirir. Başka bilgisayarda aynı parolayla yüklersin. Kayıtlı çeviriler dahil değildir. Parolayı unutursan dosya açılamaz.</p>
+  <div class="fields">
+    <label>Parola (en az 10 karakter)<input type="password" id="pw" autocomplete="new-password"></label>
+    <label>Parola tekrar (yalnızca yedeklerken)<input type="password" id="pw2" autocomplete="new-password"></label>
+  </div>
+  <div class="test"><button id="backup">Yedekle</button><button id="restore">Yedekten yükle</button><button id="grant" hidden>Sitelere izin ver</button><span id="backupMsg" role="status"></span></div>
+  <input type="file" id="file" accept=".json,application/json" aria-label="Yedek dosyası" hidden>
+
+  <h2>Kullanım</h2>
+  <p class="dim">Son 30 gün. Tutar, yayımlanan fiyatlardan hesaplanan tahmindir; ücretsiz servisler 0 $ sayılır.</p>
+  <p id="spent"></p>
+  <div class="table"><table><thead><tr><th>Gün</th><th>Servis</th><th>İstek</th><th>Giriş token</th><th>Çıkış token</th><th>Tutar</th></tr></thead><tbody id="usage"></tbody></table></div>
+  <p style="margin-top:14px"><button id="clear">Saklanan çevirileri sil</button> <span id="cleared" class="dim" role="status"></span></p>
+</main>
+<script type="module" src="options.js"></script>
+</html>
