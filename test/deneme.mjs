@@ -1,8 +1,9 @@
 // Uçtan uca deneme: eklentiyi geçici bir Chrome profilinde açar, API'leri yerel sahte sunucuya yönlendirir.
-// Çalıştır: node deneme.mjs [ekran-görüntüsü-klasörü]   (on bir bölüm, ayrı Chrome'larda beşer beşer koşar)
+// Çalıştır: node deneme.mjs [ekran-görüntüsü-klasörü]   (on iki bölüm, ayrı Chrome'larda beşer beşer koşar)
 import { spawn, execFileSync } from 'node:child_process';
 import { createServer } from 'node:https';
-import { cpSync, mkdtempSync, readFileSync, writeFileSync, rmSync } from 'node:fs';
+import { createHash } from 'node:crypto';
+import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, statSync, writeFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -12,7 +13,7 @@ const shots = process.argv[2];
 const part = process.env.BOLUM;
 if (!part) {
   // En çok beş Chrome birlikte: fazlası bilgisayarı yorup süreye bağlı kontrolleri bozuyor. Uzun bölümler önce.
-  const todo = ['akis', 'ucretli', 'temel', 'yeniden', 'sayac', 'yedek', 'defter', 'terim', 'secim', 'kural', 'yedekleme'], codes = [];
+  const todo = ['akis', 'ucretli', 'temel', 'yeniden', 'sayac', 'yedek', 'defter', 'terim', 'secim', 'kural', 'yedekleme', 'guncelle'], codes = [];
   const run = (b) => new Promise((ok) => {
     const t0 = Date.now(), c = spawn(process.execPath, [fileURLToPath(import.meta.url), ...process.argv.slice(2)], { env: { ...process.env, BOLUM: b } });
     let out = ''; c.stdout.on('data', (d) => { out += d; }); c.stderr.on('data', (d) => { out += d; });
@@ -29,10 +30,17 @@ const check = (name, ok, extra = '') => { if (!ok) failed++; console.log(`${ok ?
 // ── Sahte sunucu ──
 execFileSync('openssl', ['req', '-x509', '-newkey', 'rsa:2048', '-nodes', '-days', '2', '-subj', '/CN=test', '-keyout', join(tmp, 'k.pem'), '-out', join(tmp, 'c.pem')], { stdio: 'ignore', env: { ...process.env, MSYS_NO_PATHCONV: '1' } });
 const calls = [];
+const depo = new Map(), depoCalls = [];
 let firstSlow = 0; // 'yavasIlk' kipinde ağır akan isteğin sırası
 const mode = { deepseek: 'ok', gemini: 'ok', groq: 'ok', openrouter: 'ok', claude: 'ok', openai: 'ok' };
 const server = createServer({ key: readFileSync(join(tmp, 'k.pem')), cert: readFileSync(join(tmp, 'c.pem')) }, async (req, res) => {
   const host = req.headers.host;
+  if (host === 'raw.githubusercontent.com') { // Güncelle düğmesinin sorduğu depo
+    res.setHeader('access-control-allow-origin', '*');
+    const f = depo.get(decodeURI(req.url)); depoCalls.push(req.url);
+    if (f === undefined) { res.statusCode = 404; return res.end('404'); }
+    return res.end(f);
+  }
   if (req.method === 'GET') { res.setHeader('content-type', 'text/html; charset=utf-8'); return res.end(readFileSync(join(here, 'sayfa.html'))); }
   if (!/\/(chat\/completions|v1\/messages)$/.test(req.url)) { res.statusCode = 404; return res.end(); } // Chrome'un kendi istekleri
   let body = ''; for await (const c of req) body += c;
@@ -99,12 +107,14 @@ const chrome = spawn(process.env.CHROME ?? 'C:/Program Files/Google/Chrome/Appli
   '--no-first-run', '--no-default-browser-check', '--ignore-certificate-errors', '--window-size=1200,2000',
   `--host-resolver-rules=MAP * 127.0.0.1:${port}`, 'about:blank',
 ], { stdio: ['ignore', 'ignore', 'ignore', 'pipe', 'pipe'] });
+let onEvent = () => {};
 let seq = 0, buf = ''; const waiting = new Map();
 chrome.stdio[4].setEncoding('utf8').on('data', (d) => {
   buf += d; let i;
   while ((i = buf.indexOf('\0')) >= 0) {
     const m = JSON.parse(buf.slice(0, i)); buf = buf.slice(i + 1);
-    if (m.id) { const [ok, no] = waiting.get(m.id); m.error ? no(new Error(m.error.message)) : ok(m.result); }
+    if (!m.id) { onEvent(m); continue; }
+    { const [ok, no] = waiting.get(m.id); m.error ? no(new Error(m.error.message)) : ok(m.result); }
   }
 });
 const cdp = (method, params = {}, sessionId) => new Promise((ok, no) => { waiting.set(++seq, [ok, no]); chrome.stdio[3].write(JSON.stringify({ id: seq, method, params, sessionId }) + '\0'); });
@@ -136,12 +146,117 @@ try {
   const { id: ext } = await cdp('Extensions.loadUnpacked', { path: copy });
   await sleep(1500);
   const opt = await open(`chrome-extension://${ext}/options.html`);
-  check('ayar sayfası açılıyor', (await ev(opt.sid, 'document.querySelectorAll(".card").length')) === 6);
+  check('ayar sayfası açılıyor', (await ev(opt.sid, 'document.querySelectorAll("#providers .card").length')) === 6);
 
   check('hazır gelen otomatik site yok', await ev(opt.sid, `import('./settings.js').then(m=>m.getSettings()).then(s=>s.sites.length)`) === 0);
   await ev(opt.sid, `import('./settings.js').then(m=>m.updateSettings(s=>{s.sites=['https://rehber.example/*']}))`); await sleep(400);
 
   let page, before, ids, r;
+  if (part === 'guncelle') {
+    // Yeni sürüm: gerçek dosyalar, artı değişmiş bir dosya, yeni bir dosya ve yükseltilmiş sürüm numarası
+    const sha = (b) => createHash('sha256').update(b).digest('hex');
+    const now = manifest.version, next = '99.1.0', list = JSON.parse(readFileSync(join(here, '..', 'surum.json'), 'utf8'));
+    check('surum.json eklentiyle aynı', list.surum === now && Object.entries(list.dosyalar).every(([f, h]) => sha(readFileSync(join(here, '..', 'eklenti', f))) === h), 'node test/paketle.mjs çalıştırılmamış');
+    const files = new Map(Object.keys(list.dosyalar).map((f) => [f, readFileSync(join(copy, f))]));
+    files.set('manifest.json', Buffer.from(JSON.stringify({ ...manifest, version: next })));
+    files.set('ui.css', Buffer.concat([files.get('ui.css'), Buffer.from('\n/* yeni */\n')]));
+    files.set('yeni/dosya.js', Buffer.from('// yeni\n'));
+    const publish = (v, over = {}) => {
+      depo.clear();
+      for (const [f, b] of files) depo.set(`/recepyagmur/satiralti/v${v}/eklenti/${f}`, b);
+      depo.set('/recepyagmur/satiralti/main/surum.json', JSON.stringify({ surum: v, notlar: 'Deneme notu', dosyalar: Object.fromEntries([...files].map(([f, b]) => [f, sha(b)])), ...over }));
+    };
+    const msg = (sid) => ev(sid, `document.getElementById('updateMsg').textContent`);
+    const press = async (sid, id) => { await ev(sid, `document.getElementById('${id}').click()`); for (let i = 0; i < 50; i++) { await sleep(150); if (!/…|^$/.test(await msg(sid))) break; } return msg(sid); };
+    const disk = (f) => readFileSync(join(copy, f), 'utf8');
+
+    publish(now);
+    check('güncelken öyle diyor', (await press(opt.sid, 'check')).startsWith('Güncel'), await msg(opt.sid));
+    check('güncelken düğme gizli', await ev(opt.sid, `document.getElementById('update').hidden`));
+    depo.clear();
+    check('sürüm bilgisi yoksa anlaşılır hata', (await press(opt.sid, 'check')).includes('404'), await msg(opt.sid));
+    publish(next, { dosyalar: { 'manifest.json': 'x', '../disari.js': 'x' } });
+    check('klasör dışına çıkan dosya adı reddediliyor', (await press(opt.sid, 'check')).includes('okunamadı'), await msg(opt.sid));
+    publish(next);
+    await ev(opt.sid, `document.getElementById('check').click()`); await sleep(600);
+    check('yeni sürüm ve notu görünüyor', await ev(opt.sid, `!document.getElementById('update').hidden && document.getElementById('news').textContent`) === `Yeni sürüm ${next}: Deneme notu`, await ev(opt.sid, `document.getElementById('news').textContent`));
+    const n = depoCalls.length, pop = await open(`chrome-extension://${ext}/popup.html`);
+    check('pencere yeni sürümü gösteriyor, yeniden sormadan', await ev(pop.sid, `!document.getElementById('update').hidden && document.getElementById('update').textContent`) === `Yeni sürüm var: ${next}` && depoCalls.length === n, depoCalls.slice(n));
+    await cdp('Target.closeTarget', { targetId: pop.targetId });
+
+    // Klasör seçme ve izin pencereleri başsız Chrome'da onaylanamaz. Yerlerine diske yazan bir taklit konur;
+    // indirme, doğrulama, doğru klasörü tanıma, yazma, geri alma ve yeniden başlatma gerçektir.
+    await cdp('Runtime.enable', {}, opt.sid);
+    await cdp('Runtime.addBinding', { name: 'disk' }, opt.sid);
+    let broken = '';
+    onEvent = (m) => {
+      if (m.method !== 'Runtime.bindingCalled') return;
+      const { n, op, path, data } = JSON.parse(m.params.payload);
+      let out = null;
+      try {
+        if (op === 'var') out = existsSync(path) && statSync(path).isDirectory() === data;
+        if (op === 'klasor') mkdirSync(path, { recursive: true });
+        if (op === 'oku') out = readFileSync(path, 'base64');
+        if (op === 'yaz') { if (broken && path.endsWith(broken)) { broken = ''; throw new Error('disk dolu'); } writeFileSync(path, Buffer.from(data, 'base64')); }
+        if (op === 'sil') rmSync(path);
+      } catch (e) { out = { hata: e.message }; }
+      ev(m.sessionId, `diskYanit(${n}, ${JSON.stringify(out)})`).catch(() => {});
+    };
+    await ev(opt.sid, `void (() => {
+      let n = 0; const bekleyen = new Map();
+      window.diskYanit = (i, r) => { const [ok, no] = bekleyen.get(i); r?.hata ? no(new Error(r.hata)) : ok(r); };
+      const d = (op, path, data) => new Promise((ok, no) => { bekleyen.set(++n, [ok, no]); disk(JSON.stringify({ n, op, path, data })); });
+      const entry = async (path, dir, create) => { if (!await d('var', path, dir)) { if (!create) throw new DOMException('yok', 'NotFoundError'); await d(dir ? 'klasor' : 'yaz', path, ''); } };
+      const file = (path) => ({
+        getFile: async () => new Blob([Uint8Array.from(atob(await d('oku', path)), (c) => c.charCodeAt(0))]),
+        createWritable: async () => { const parts = []; return { write: async (x) => { parts.push(x); }, close: async () => { let t = ''; for (const b of new Uint8Array(await new Blob(parts).arrayBuffer())) t += String.fromCharCode(b); await d('yaz', path, btoa(t)); } }; },
+      });
+      const dir = (path) => ({
+        path, requestPermission: async () => 'granted', removeEntry: (x) => d('sil', path + '/' + x),
+        getDirectoryHandle: async (x, o) => { await entry(path + '/' + x, true, o?.create); return dir(path + '/' + x); },
+        getFileHandle: async (x, o) => { await entry(path + '/' + x, false, o?.create); return file(path + '/' + x); },
+      });
+      window.sec = (path) => { window.showDirectoryPicker = async () => { if (!path) throw new DOMException('vazgeçildi', 'AbortError'); return dir(path); }; };
+      const put = IDBObjectStore.prototype.put; // taklit klasör saklanamaz, yolu saklanır
+      IDBObjectStore.prototype.put = function (v, k) { return put.call(this, v?.path ? v.path : v, k); };
+    })()`);
+    const pick = (path) => ev(opt.sid, `new Promise((ok) => { const r = indexedDB.open('guncelle', 1); r.onupgradeneeded = () => r.result.createObjectStore('k'); r.onsuccess = () => { r.result.transaction('k', 'readwrite').objectStore('k').delete('klasor').onsuccess = ok; }; }).then(() => sec(${JSON.stringify(path.replaceAll('\\', '/'))}))`);
+    const old = disk('background.js'), oldCss = disk('ui.css');
+    const untouched = () => JSON.parse(disk('manifest.json')).version === now && disk('ui.css') === oldCss && !existsSync(join(copy, 'yeni')) && !existsSync(join(copy, 'guncelleme-denemesi.txt'));
+
+    await pick('');
+    check('klasör seçilmezse vazgeçiyor', (await press(opt.sid, 'update')).startsWith('Klasör seçilmedi') && untouched(), await msg(opt.sid));
+    const twin = join(tmp, 'kopya'); cpSync(copy, twin, { recursive: true });
+    await pick(twin);
+    check('aynı eklentinin başka kopyasını güncellemiyor', (await press(opt.sid, 'update')).startsWith('Burası eklentinin') && untouched() && !existsSync(join(twin, 'yeni')) && !existsSync(join(twin, 'guncelleme-denemesi.txt')), await msg(opt.sid));
+    depo.set(`/recepyagmur/satiralti/v${next}/eklenti/ui.css`, 'bozuk');
+    await pick(copy);
+    check('bozuk inen dosyada hiçbir şey değişmiyor', (await press(opt.sid, 'update')).includes('doğrulanamadı (ui.css)') && untouched(), await msg(opt.sid));
+    publish(next);
+    await pick(copy); broken = '/ui.css';
+    r = await press(opt.sid, 'update');
+    check('yazma yarıda kalırsa eski sürüm geri geliyor', r.includes('eski sürüm geri kondu') && disk('background.js') === old && disk('ui.css') === oldCss && JSON.parse(disk('manifest.json')).version === now, r);
+
+    await ev(opt.sid, `import('./settings.js').then(m=>m.updateSettings(s=>{s.providers.gemini.key='test-gemini'}))`);
+    const x = await open('chrome://extensions'); // elle kuranlarda bu mod zaten açıktır; kapalıyken Chrome eklentiyi yeniden açmaz
+    await ev(x.sid, `new Promise((ok) => chrome.developerPrivate.updateProfileConfiguration({ inDeveloperMode: true }, ok))`);
+    await cdp('Target.activateTarget', { targetId: opt.targetId });
+    await pick(tmp); // bir üst klasör seçilse de içindeki eklenti klasörü bulunmalı
+    await ev(opt.sid, `document.getElementById('update').click()`);
+    let done;
+    for (let i = 0; i < 60 && !done; i++) { await sleep(200); done = (await cdp('Target.getTargets')).targetInfos.find((t) => t.url.includes('/options.html') && t.targetId !== opt.targetId); }
+    check('dosyalar klasöre yazıldı', JSON.parse(disk('manifest.json')).version === next && disk('ui.css').endsWith('/* yeni */\n') && disk('yeni/dosya.js') === '// yeni\n' && !existsSync(join(copy, 'guncelleme-denemesi.txt')));
+    check('eklenti yeni sürümle yeniden açıldı', !!done, (await cdp('Target.getTargets')).targetInfos.map((t) => t.type + ' ' + t.url));
+    if (done) {
+      const sid = await attach(done.targetId); await sleep(900);
+      check('yeni sürüm çalışıyor ve sonucu söylüyor', await ev(sid, `chrome.runtime.getManifest().version`) === next && (await msg(sid)).startsWith(`${next} kuruldu`), await msg(sid));
+      check('güncelleyince anahtar duruyor', await ev(sid, `import('./settings.js').then(m=>m.getSettings()).then(s=>s.providers.gemini.key)`) === 'test-gemini');
+      check('güncelledikten sonra düğme gizli', await ev(sid, `document.getElementById('update').hidden`));
+      await cdp('Page.enable', {}, sid); await shot(sid, 'guncelleme.png');
+    }
+    throw null; // kalan adımlar eski sayfayı kullanır
+  }
+
   if (part === 'temel') {
   page = await open('https://rehber.example/guide/1'); await settle(page.sid, false);
   check('anahtar yokken istek gitmiyor', calls.length === 0, calls.length);
@@ -687,7 +802,7 @@ try {
   check('açılır pencere çalışıyor', (await ev(pop.sid, `document.getElementById('cost').textContent`)).startsWith('Bugün'));
   await shot(pop.sid, '4-pencere.png');
   }
-} catch (e) { failed++; console.error(e); } finally {
+} catch (e) { if (e) { failed++; console.error(e); } } finally {
   await cdp('Browser.close').catch(() => {});
   server.close(); server.closeAllConnections();
   await sleep(1000);

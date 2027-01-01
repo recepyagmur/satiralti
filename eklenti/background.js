@@ -4,8 +4,8 @@ import * as cache from './cache.js';
 import { findTerm, uses, withTerm } from './terimler.js';
 import { addWord, findWord, removeWord } from './defter.js';
 
-// API anahtarları sayfalara eklenen koddan okunamasın.
-chrome.storage.local.setAccessLevel({ accessLevel: 'TRUSTED_CONTEXTS' });
+// API anahtarları sayfalara eklenen koddan okunamasın. Firefox'ta bu ayar olmayabilir.
+chrome.storage.local.setAccessLevel?.({ accessLevel: 'TRUSTED_CONTEXTS' });
 
 // Otomatik siteler: yalnızca izin verilmiş adreslere içerik betiği kaydedilir.
 let syncChain = Promise.resolve();
@@ -27,6 +27,7 @@ function syncSites() {
 
 chrome.runtime.onInstalled.addListener(() => {
   syncSites();
+  announceUpdate();
   chrome.contextMenus.removeAll(() => {
     chrome.contextMenus.create({ id: 'again', title: 'Yeniden çevir', contexts: ['page', 'selection', 'link'] });
     chrome.contextMenus.create({ id: 'explain', title: 'Basitçe açıkla', contexts: ['page', 'selection', 'link'] });
@@ -37,6 +38,13 @@ chrome.runtime.onInstalled.addListener(() => {
     chrome.contextMenus.create({ id: 'include', title: 'Bu alanı da çevir', contexts: ['page', 'selection', 'link'] });
   });
 });
+// Güncelle düğmesi eklentiyi yeniden başlatınca ayarlar sayfası kapanır; sonucu göstermek için yeniden açılır.
+async function announceUpdate() {
+  const { guncellendi } = await chrome.storage.local.get('guncellendi');
+  if (!guncellendi) return;
+  await chrome.storage.local.remove('guncellendi');
+  if (guncellendi === chrome.runtime.getManifest().version) chrome.tabs.create({ url: chrome.runtime.getURL('options.html#guncellendi') });
+}
 chrome.runtime.onStartup.addListener(() => { syncSites(); cache.prune().catch(() => {}); });
 chrome.permissions.onAdded.addListener(syncSites);
 chrome.permissions.onRemoved.addListener(syncSites);
@@ -121,10 +129,17 @@ const handlers = {
 // Sayfa içindeki betik yalnızca bunları çağırabilir.
 const FROM_PAGE = new Set(['config', 'translate', 'again', 'undoAgain', 'currentTerm', 'addTerm', 'explain', 'lookupWord', 'addWord', 'removeWord', 'openWords', 'addRule', 'openOptions']);
 
+// Tarayıcı 30 sn sessiz kalan arka planı kapatır; servis geç yanıt verirken açık kalsın.
+let busy = 0, beat;
+function keepAlive(work) {
+  if (!busy++) beat = setInterval(() => chrome.runtime.getPlatformInfo(), 10000);
+  return work.finally(() => { if (!--busy) clearInterval(beat); });
+}
+
 chrome.runtime.onMessage.addListener((msg, sender, reply) => {
   const fromPage = !sender.url?.startsWith(chrome.runtime.getURL(''));
   if (!Object.hasOwn(handlers, msg.type) || (fromPage && !FROM_PAGE.has(msg.type))) return;
-  Promise.resolve(handlers[msg.type](msg, sender))
+  keepAlive(Promise.resolve(handlers[msg.type](msg, sender)))
     .then((v) => reply(v ?? null))
     .catch((e) => reply({ code: 'FAILED', error: String(e.message ?? e) }));
   return true;

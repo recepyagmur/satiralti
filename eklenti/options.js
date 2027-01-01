@@ -2,6 +2,7 @@ import { getSettings, updateSettings, today, spent } from './settings.js';
 import { PROVIDERS } from './providers.js';
 import { seal, unseal, restore } from './yedek.js';
 import { getWords, mergeWords } from './defter.js';
+import { FIREFOX, canWrite, check, current, update } from './guncelle.js';
 const $ = (id) => document.getElementById(id);
 const el = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids); return e; };
 
@@ -111,7 +112,7 @@ $('file').onchange = async (e) => {
   } catch (err) { backupNote(err.message, 'bad'); }
   e.target.value = '';
 };
-// Chrome site izinlerini dosyadan almaz; yeni bilgisayarda bir kez sorulmalı.
+// Tarayıcı site izinlerini dosyadan almaz; yeni bilgisayarda bir kez sorulmalı.
 let need = [];
 async function checkSites() {
   need = [];
@@ -124,4 +125,45 @@ $('grant').onclick = async () => {
   $('grant').hidden = ok;
   backupNote(ok ? 'İzin verildi.' : 'İzin verilmedi.', ok ? 'good' : 'bad');
 };
-draw();
+
+// Firefox'ta kullanıcı servis adreslerinin iznini kapatabilir; o zaman hiçbir çeviri gelmez.
+const hosts = { origins: chrome.runtime.getManifest().host_permissions };
+const checkHosts = async () => { $('hosts').hidden = await chrome.permissions.contains(hosts); };
+$('hostsGrant').onclick = async () => { await chrome.permissions.request(hosts).catch(() => false); checkHosts(); };
+
+// ── Güncelleme ──
+const updateNote = (text, cls = '') => { $('updateMsg').textContent = text; $('updateMsg').className = cls; };
+let fresh = null;
+async function look(force) {
+  $('check').disabled = true;
+  if (force) updateNote('Bakılıyor…', 'dim');
+  try {
+    fresh = await check(force);
+    $('news').hidden = $('update').hidden = !fresh;
+    if (fresh) {
+      const self = await canWrite();
+      $('news').textContent = `Yeni sürüm ${fresh.surum}${fresh.notlar ? `: ${fresh.notlar}` : ''}`;
+      $('update').textContent = self || fresh.paket ? 'Güncelle' : 'İndirme sayfasını aç';
+      $('updateHelp').textContent = self ? 'İlk seferde eklentinin yüklü olduğu klasörü seçmen istenir. Yerini chrome://extensions sayfasında Satıraltı → Ayrıntılar altında görebilirsin.'
+        : FIREFOX && fresh.paket ? 'Firefox yeni paketi kurmak için onay ister.' : 'Bu sürümü indirme sayfasından elle kurman gerekiyor.';
+      $('updateHelp').hidden = false;
+    }
+    if (force) updateNote(fresh ? '' : 'Güncel, yeni sürüm yok.', 'good');
+  } catch (e) { if (force) updateNote(e.message, 'bad'); }
+  $('check').disabled = false;
+}
+$('check').onclick = () => look(true);
+$('update').onclick = async () => {
+  $('update').disabled = $('check').disabled = true;
+  updateNote('');
+  try { if (!await update(fresh, (t) => updateNote(t, 'dim'))) updateNote(''); else return; } catch (e) { updateNote(e.message, 'bad'); }
+  $('update').disabled = $('check').disabled = false;
+};
+$('version').textContent = current();
+if (location.hash === '#guncellendi') {
+  updateNote(`${current()} kuruldu. Açık sayfalarda çalışması için o sekmeleri yenile.`, 'good');
+  history.replaceState(null, '', '#guncelle');
+}
+draw().then(() => { if (location.hash === '#guncelle') $('guncelle').scrollIntoView(); });
+checkHosts();
+look(false);

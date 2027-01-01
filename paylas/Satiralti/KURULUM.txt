@@ -53,6 +53,10 @@ YEDEK
    Bu dosyayı ve parolasını kimseye gönderme.
 
 GÜNCELLEME
-   Yeni sürüm gelirse dosyaları aynı klasörün üstüne kopyala, sonra
-   chrome://extensions sayfasında Satıraltı'nın yenile simgesine bas.
-   Anahtarların kalır.
+   Yeni sürüm çıkınca simgeye tıkladığında "Yeni sürüm var" yazar.
+   Ona bas, sonra "Güncelle" de. İlk seferde bu klasörü (içindeki "eklenti"
+   klasörünü) seçmen istenir. Anahtarların kalır.
+
+FIREFOX
+   Bu dosya Chrome ve Edge içindir. Firefox için:
+   https://github.com/recepyagmur/satiralti

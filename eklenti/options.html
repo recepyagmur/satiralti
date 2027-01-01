@@ -28,6 +28,8 @@
   <h1>Satıraltı</h1>
   <p class="dim">Değişiklikler kendiliğinden kaydedilir. <span id="saved" class="good" role="status"></span></p>
 
+  <p id="hosts" class="card" hidden>Tarayıcı, eklentinin çeviri servislerine bağlanmasına izin vermiyor. <button id="hostsGrant">İzin ver</button></p>
+
   <h2>Çeviri servisleri</h2>
   <p class="dim">Yukarıdan aşağı denenir. Biri hata verir veya limiti dolarsa sıradakine geçilir; anahtarı boş olan atlanır. Anahtarlar yalnızca bu tarayıcıda durur.</p>
   <div id="providers"></div>
@@ -57,6 +59,12 @@
   </div>
   <div class="test"><button id="backup">Yedekle</button><button id="restore">Yedekten yükle</button><button id="grant" hidden>Sitelere izin ver</button><span id="backupMsg" role="status"></span></div>
   <input type="file" id="file" accept=".json,application/json" aria-label="Yedek dosyası" hidden>
+
+  <h2 id="guncelle">Güncelleme</h2>
+  <p class="dim">Yüklü sürüm: <span id="version"></span>. Yeni sürüm GitHub'dan indirilir; anahtarların, terimlerin ve kayıtlı çevirilerin kalır.</p>
+  <p id="news" hidden></p>
+  <div class="test"><button id="update" class="main" hidden>Güncelle</button><button id="check">Yeni sürüm var mı?</button><span id="updateMsg" role="status"></span></div>
+  <p id="updateHelp" class="dim note" hidden></p>
 
   <h2>Kullanım</h2>
   <p class="dim">Son 30 gün. Tutar, yayımlanan fiyatlardan hesaplanan tahmindir; ücretsiz servisler 0 $ sayılır.</p>

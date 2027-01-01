@@ -1,5 +1,6 @@
 import { getSettings, updateSettings, today, spent } from './settings.js';
 import { getWords, dueWords } from './defter.js';
+import { check } from './guncelle.js';
 const $ = (id) => document.getElementById(id);
 const note = (t) => { $('note').textContent = t; $('note').hidden = !t; };
 
@@ -50,5 +51,7 @@ if (!url || !/^https?:$/.test(url.protocol)) {
 }
 const due = dueWords(await getWords()).length;
 if (due) $('words').textContent = `Kelime defteri · ${due} tekrar`;
+$('update').onclick = () => { chrome.tabs.create({ url: 'options.html#guncelle' }); window.close(); };
+check().then((g) => { if (g) { $('update').textContent = `Yeni sürüm var: ${g.surum}`; $('update').hidden = false; } }).catch(() => {}); // çevrimdışıysa sessiz kal
 $('words').onclick = () => { chrome.tabs.create({ url: 'defter.html' }); window.close(); };
 $('settings').onclick = () => { chrome.runtime.openOptionsPage(); window.close(); };

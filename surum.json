@@ -1,0 +1,28 @@
+{
+  "surum": "0.15.0",
+  "notlar": "Firefox desteği ve Güncelle düğmesi.",
+  "dosyalar": {
+    "background.js": "669d8d1aea9d25eb2a82b96c045e4198dc8929a72b23cab9f389b1b80830da81",
+    "cache.js": "b416400b8c37e9bf550058f683f356930af3e5c9b41efcbf036e35e9b272e9e4",
+    "content.css": "79a619cb591cfa87116f41180b4568c260c5e5bc78bb7ae43a8cef49b0c5d195",
+    "content.js": "15546eaf8b443288cf1d66628d1799a7b4828ff9ea6860ba8877eccf41b6a486",
+    "defter-sayfa.js": "2168a198b241b579c4128e855a71aa0fc1ac7090d30879260d570d05b8f59ee0",
+    "defter.html": "bec23e10daa6ff61bb5fb214f1708349668c3d01e06710b0a4e40b6f988d88e3",
+    "defter.js": "ca97e6267d6d7355749e0341eb6fec2d1b5c328af163fccb0a9f0695e23de92d",
+    "guncelle.js": "de7bafad0e33173f29a8af020e36638e0ea47f0395dd70e74c7fbd77dcf6e4df",
+    "icons/128.png": "2aad3de106652b0ba97c3c0c9732d2cfa2ffb02e988dc976f03c06dfcbc58714",
+    "icons/16.png": "eb70f116b5339020f650711fe1c9143fc052319ade3f9e65346a225b0baa0b66",
+    "icons/48.png": "a5629fb01ec5655a618321a3f2ef334d74bb8d6d466f26dc61f5b0473ecdd304",
+    "manifest.json": "fb3641b861b271573de5ba9f1353be746ecb2fc9778a6a667bd6ee4d7946016c",
+    "options.html": "66a464bca9afc0ed8711742e47b046dee55f7b9ad7d3fb7cb592cef84d1951a4",
+    "options.js": "1c040360ba313049d0d3800ca17de9b4db43a98a54ec4c704884471dd74d4938",
+    "popup.html": "ab107dd2a08f986269dcbf9c5b389ee4be236bf9ad8cf8188febaf44fbc7ecc6",
+    "popup.js": "7fa67ff37b078e3436d1a03159900b063c5d739dc1c72c94659c322fad624f8d",
+    "providers.js": "9ced59b99b8446ef8918894786189a397f3ebc2ebb1bbe4d50026c9a3858e0bb",
+    "settings.js": "1bc45430a6a8c4ded9a3cf39ae917c1a7915a3ff08c28b99993fdd159a755264",
+    "terimler.js": "0317ee91d2550f634e8be28ba0f9e102015f6f8abc632f86132b552458131a1f",
+    "translate.js": "6826676afa7a8ba73f03085785bd1a58899332542b5097e9af75d8d1c159e598",
+    "ui.css": "3d2ba717631cce63970e6c287e2d80bdb7662a8c3e16cd52c049790acace035a",
+    "yedek.js": "5ee3ca5fb08fe098153cb604f944369b334b5bc2dc906094c3995ab4d7c8b237"
+  }
+}
